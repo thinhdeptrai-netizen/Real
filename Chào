@@ -1,0 +1,190 @@
+--// Infinite sheckcles | made by rausenia
+
+local gui = Instance.new("ScreenGui")
+gui.Parent = game.CoreGui
+gui.Name = "InfiniteSheckcles"
+
+local totalValue = 0
+
+-- MAIN GUI
+local main = Instance.new("Frame")
+main.Parent = gui
+main.Size = UDim2.new(0,280,0,165)
+main.Position = UDim2.new(0.39,0,0.3,0)
+main.BackgroundColor3 = Color3.fromRGB(8,8,12)
+main.Active = true
+main.Draggable = true
+main.BorderSizePixel = 0
+
+Instance.new("UICorner", main).CornerRadius = UDim.new(0,14)
+
+local stroke = Instance.new("UIStroke", main)
+stroke.Thickness = 2
+stroke.Color = Color3.fromRGB(0,170,255)
+
+-- clean gradient
+local grad = Instance.new("UIGradient", main)
+grad.Color = ColorSequence.new{
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(12,12,18)),
+	ColorSequenceKeypoint.new(1, Color3.fromRGB(22,22,35))
+}
+grad.Rotation = 45
+
+-- neon border animation
+task.spawn(function()
+	while true do
+		stroke.Color = Color3.fromHSV((tick()%5)/5,0.8,1)
+		task.wait()
+	end
+end)
+
+-- TITLE
+local title = Instance.new("TextLabel")
+title.Parent = main
+title.BackgroundTransparency = 1
+title.Size = UDim2.new(1,0,0,32)
+title.Font = Enum.Font.GothamBlack
+title.Text = "Infinite sheckcles"
+title.TextColor3 = Color3.fromRGB(0,170,255)
+title.TextSize = 18
+
+-- LINE
+local line = Instance.new("Frame")
+line.Parent = main
+line.Position = UDim2.new(0.08,0,0.2,0)
+line.Size = UDim2.new(0.84,0,0,1)
+line.BackgroundColor3 = Color3.fromRGB(0,170,255)
+line.BorderSizePixel = 0
+
+-- CREDIT
+local credit = Instance.new("TextLabel")
+credit.Parent = main
+credit.BackgroundTransparency = 1
+credit.Position = UDim2.new(0,0,0.21,0)
+credit.Size = UDim2.new(1,0,0,20)
+credit.Font = Enum.Font.Gotham
+credit.Text = "made by rausenia"
+credit.TextColor3 = Color3.fromRGB(120,120,120)
+credit.TextSize = 11
+
+-- TEXTBOX
+local box = Instance.new("TextBox")
+box.Parent = main
+box.Position = UDim2.new(0.12,0,0.42,0)
+box.Size = UDim2.new(0.76,0,0,32)
+box.BackgroundColor3 = Color3.fromRGB(15,15,22)
+box.TextColor3 = Color3.fromRGB(255,255,255)
+box.PlaceholderText = "Enter amount..."
+box.PlaceholderColor3 = Color3.fromRGB(100,100,100)
+box.Font = Enum.Font.Code
+box.TextSize = 14
+box.ClearTextOnFocus = false
+box.BorderSizePixel = 0
+
+Instance.new("UICorner", box).CornerRadius = UDim.new(0,10)
+
+local boxStroke = Instance.new("UIStroke", box)
+boxStroke.Color = Color3.fromRGB(0,170,255)
+boxStroke.Thickness = 1
+
+-- EXECUTE BUTTON
+local btn = Instance.new("TextButton")
+btn.Parent = main
+btn.Position = UDim2.new(0.25,0,0.7,0)
+btn.Size = UDim2.new(0.5,0,0,32)
+btn.BackgroundColor3 = Color3.fromRGB(0,180,90)
+btn.Text = "Execute"
+btn.Font = Enum.Font.GothamBold
+btn.TextColor3 = Color3.fromRGB(255,255,255)
+btn.TextSize = 14
+btn.BorderSizePixel = 0
+
+Instance.new("UICorner", btn).CornerRadius = UDim.new(0,10)
+
+local btnStroke = Instance.new("UIStroke", btn)
+btnStroke.Color = Color3.fromRGB(0,255,140)
+btnStroke.Thickness = 1
+
+-- FORMAT NUMBER
+local function formatNumber(num)
+	if num >= 1e12 then
+		return string.format("%.2fT", num/1e12)
+	elseif num >= 1e9 then
+		return string.format("%.2fB", num/1e9)
+	elseif num >= 1e6 then
+		return string.format("%.2fM", num/1e6)
+	elseif num >= 1e3 then
+		return string.format("%.2fK", num/1e3)
+	else
+		return tostring(num)
+	end
+end
+
+-- NOTIFICATION
+local function notify(text)
+	local notif = Instance.new("Frame")
+	notif.Parent = gui
+	notif.Size = UDim2.new(0,220,0,45)
+	notif.Position = UDim2.new(1,250,0.08,0)
+	notif.BackgroundColor3 = Color3.fromRGB(10,10,15)
+	notif.BorderSizePixel = 0
+
+	Instance.new("UICorner", notif).CornerRadius = UDim.new(0,12)
+
+	local s = Instance.new("UIStroke", notif)
+	s.Color = Color3.fromRGB(0,170,255)
+	s.Thickness = 1.5
+
+	local txt = Instance.new("TextLabel")
+	txt.Parent = notif
+	txt.BackgroundTransparency = 1
+	txt.Size = UDim2.new(1,0,1,0)
+	txt.Font = Enum.Font.GothamBold
+	txt.Text = text
+	txt.TextColor3 = Color3.fromRGB(255,255,255)
+	txt.TextSize = 14
+
+	-- slide in
+	notif:TweenPosition(
+		UDim2.new(0.79,0,0.08,0),
+		Enum.EasingDirection.Out,
+		Enum.EasingStyle.Quint,
+		0.4,
+		true
+	)
+
+	task.wait(2)
+
+	-- slide out
+	notif:TweenPosition(
+		UDim2.new(1,250,0.08,0),
+		Enum.EasingDirection.In,
+		Enum.EasingStyle.Quint,
+		0.4,
+		true
+	)
+
+	task.wait(0.5)
+	notif:Destroy()
+end
+
+-- EXECUTE
+btn.MouseButton1Click:Connect(function()
+	local amount = tonumber(box.Text)
+
+	if amount then
+		totalValue += amount
+
+		local formatted = formatNumber(totalValue)
+
+		for _,v in pairs(game:GetDescendants()) do
+			if v:IsA("TextLabel") then
+				if string.find(v.Text,"¢") then
+					v.Text = formatted.."¢"
+				end
+			end
+		end
+
+		notify("Added "..formatNumber(amount).."¢")
+	end
+end)
